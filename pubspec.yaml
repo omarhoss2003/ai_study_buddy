@@ -1,0 +1,61 @@
+name: ai_study_buddy
+description: "AI-powered study buddy app that transforms lecture notes into flashcards and quizzes."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # State Management
+  provider: ^6.1.2
+  
+  # Image & File Handling
+  image_picker: ^1.1.2
+  file_picker: ^8.1.4
+  path_provider: ^2.1.4
+  
+  # ML Kit OCR (FREE!)
+  google_mlkit_text_recognition: ^0.13.1
+  
+  # AI Integration
+  google_generative_ai: ^0.4.6  # Latest SDK for Gemini 2.0+
+  
+  # Environment Variables
+  flutter_dotenv: ^5.2.1
+  
+  # Local Storage
+  shared_preferences: ^2.3.3
+  sqflite: ^2.4.1  # Local database for flashcards
+  
+  # Monetization (CRITICAL - Uses Billing Library v7+)
+  in_app_purchase: ^3.2.3
+  in_app_purchase_android: ^0.4.0+2
+  
+  # Ads
+  google_mobile_ads: ^5.2.0
+  
+  # UI/UX
+  flutter_card_swiper: ^7.0.2  # For Tinder-like flashcard swiping
+  animations: ^2.0.11
+  lottie: ^3.1.3  # Loading animations
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  
+  # Environment configuration
+  assets:
+    - .env
+  
+  # Add assets folder for future use (animations, images, etc.)
+  # assets:
+  #   - assets/animations/
+  #   - assets/images/
