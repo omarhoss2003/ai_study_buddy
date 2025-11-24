@@ -206,7 +206,7 @@ We use Google ML Kit for OCR, which runs **on-device** and doesn't require any A
 
 ## 📧 Support
 
-For support, email support@yourdomain.com or open an issue on GitHub.
+For support, email omar.hossam2003@gmail.com or open an issue on GitHub.
 
 ---
 
