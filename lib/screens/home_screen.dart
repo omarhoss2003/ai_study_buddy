@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/storage_service.dart';
 import '../models/study_note.dart';
+import '../utils/theme.dart';
 
 /// Home screen - Main dashboard showing study notes and quick actions
 class HomeScreen extends StatefulWidget {
@@ -67,17 +68,37 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         elevation: 0,
-        title: const Text(
-          'StudyAI',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        backgroundColor: Colors.transparent,
+        title: ShaderMask(
+          shaderCallback: (bounds) =>
+              AppTheme.primaryGradient.createShader(bounds),
+          child: const Text(
+            'StudyAI',
+            style: TextStyle(
+              fontSize: 32,
+              fontWeight: FontWeight.w900,
+              color: Colors.white,
+              letterSpacing: -1,
+            ),
+          ),
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.workspace_premium),
-            tooltip: 'Go Premium',
-            onPressed: () => Navigator.pushNamed(context, '/subscription'),
+          Container(
+            margin: const EdgeInsets.only(right: 8),
+            decoration: BoxDecoration(
+              gradient: AppTheme.primaryGradient,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: AppShadows.soft(color: AppTheme.primaryColor),
+            ),
+            child: IconButton(
+              icon: const Icon(Icons.workspace_premium, size: 22),
+              tooltip: 'Go Premium',
+              color: Colors.white,
+              onPressed: () => Navigator.pushNamed(context, '/subscription'),
+            ),
           ),
         ],
       ),
@@ -184,59 +205,102 @@ class _HomeScreenState extends State<HomeScreen>
 
   Widget _buildStatsCard() {
     return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Theme.of(context).colorScheme.primaryContainer,
-            Theme.of(context).colorScheme.secondaryContainer,
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Theme.of(context).colorScheme.primary.withOpacity(0.2),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+      margin: const EdgeInsets.fromLTRB(16, 100, 16, 16),
+      padding: const EdgeInsets.all(28),
+      decoration: AppDecorations.gradientCard([
+        AppTheme.primaryColor,
+        AppTheme.secondaryColor,
+      ]),
+      child: Column(
         children: [
-          _buildStatItem(
-            context,
-            icon: Icons.style,
-            label: 'Due Today',
-            value: _cardsDueToday.toString(),
-            color: Colors.orange,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Your Progress',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.3,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Text(
+                  'Today',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
           ),
-          Container(
-            height: 50,
-            width: 1,
-            color: Theme.of(context).dividerColor,
-          ),
-          _buildStatItem(
-            context,
-            icon: Icons.local_fire_department,
-            label: 'Streak',
-            value: '$_streakDays days',
-            color: Colors.deepOrange,
-          ),
-          Container(
-            height: 50,
-            width: 1,
-            color: Theme.of(context).dividerColor,
-          ),
-          _buildStatItem(
-            context,
-            icon: Icons.collections_bookmark,
-            label: 'Total Cards',
-            value: _totalCards.toString(),
-            color: Colors.blue,
+          const SizedBox(height: 24),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _buildStatItem(
+                context,
+                icon: Icons.style_rounded,
+                label: 'Due Today',
+                value: _cardsDueToday.toString(),
+                color: Colors.white,
+              ),
+              Container(
+                height: 60,
+                width: 1.5,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.white.withOpacity(0.0),
+                      Colors.white.withOpacity(0.3),
+                      Colors.white.withOpacity(0.0),
+                    ],
+                  ),
+                ),
+              ),
+              _buildStatItem(
+                context,
+                icon: Icons.local_fire_department_rounded,
+                label: 'Streak',
+                value: '$_streakDays',
+                color: Colors.white,
+              ),
+              Container(
+                height: 60,
+                width: 1.5,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.white.withOpacity(0.0),
+                      Colors.white.withOpacity(0.3),
+                      Colors.white.withOpacity(0.0),
+                    ],
+                  ),
+                ),
+              ),
+              _buildStatItem(
+                context,
+                icon: Icons.collections_bookmark_rounded,
+                label: 'Total',
+                value: _totalCards.toString(),
+                color: Colors.white,
+              ),
+            ],
           ),
         ],
       ),
@@ -246,17 +310,20 @@ class _HomeScreenState extends State<HomeScreen>
   Widget _buildDueCardsCard() {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: AppDecorations.gradientCard([
+        AppTheme.accentColor.withOpacity(0.8),
+        AppTheme.accentColor,
+      ], radius: 20),
       child: Material(
-        color: Colors.orange.shade50,
-        borderRadius: BorderRadius.circular(16),
+        color: Colors.transparent,
         child: InkWell(
           onTap: () async {
             await Navigator.pushNamed(context, '/flashcards');
             _loadData();
           },
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           child: Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(24),
             child: Row(
               children: [
                 Container(
@@ -276,20 +343,39 @@ class _HomeScreenState extends State<HomeScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         'Ready to Study?',
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.3,
+                        ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 6),
                       Text(
-                        'You have $_cardsDueToday flashcards waiting',
-                        style: Theme.of(context).textTheme.bodyMedium,
+                        '$_cardsDueToday flashcards waiting for review',
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.9),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.arrow_forward_ios, size: 20),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.arrow_forward_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
               ],
             ),
           ),
@@ -311,61 +397,89 @@ class _HomeScreenState extends State<HomeScreen>
             begin: const Offset(0, 0.3),
             end: Offset.zero,
           ).animate(_animationController),
-          child: Card(
-            margin: const EdgeInsets.only(bottom: 12),
-            elevation: 2,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: InkWell(
-              onTap: () async {
-                await Navigator.pushNamed(context, '/flashcards');
-                _loadData();
-              },
-              borderRadius: BorderRadius.circular(16),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: _getSubjectColor(index).withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        _getSubjectIcon(note.fileType),
-                        color: _getSubjectColor(index),
-                        size: 28,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            note.title,
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w600),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 14),
+            decoration: AppDecorations.elevatedCard(),
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(20),
+              child: InkWell(
+                onTap: () async {
+                  await Navigator.pushNamed(context, '/flashcards');
+                  _loadData();
+                },
+                borderRadius: BorderRadius.circular(20),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              _getSubjectColor(index).withOpacity(0.2),
+                              _getSubjectColor(index).withOpacity(0.1),
+                            ],
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            _getTimeAgo(note.createdAt),
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodySmall?.copyWith(color: Colors.grey),
-                          ),
-                        ],
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Icon(
+                          _getSubjectIcon(note.fileType),
+                          color: _getSubjectColor(index),
+                          size: 32,
+                        ),
                       ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.more_vert),
-                      onPressed: () => _showNoteOptions(note),
-                    ),
-                  ],
+                      const SizedBox(width: 18),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              note.title,
+                              style: const TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.2,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 6),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.schedule_rounded,
+                                  size: 14,
+                                  color: AppTheme.textSecondary,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  _getTimeAgo(note.createdAt),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppTheme.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: AppTheme.backgroundColor,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: IconButton(
+                          icon: const Icon(Icons.more_horiz_rounded, size: 22),
+                          onPressed: () => _showNoteOptions(note),
+                          color: AppTheme.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -382,37 +496,69 @@ class _HomeScreenState extends State<HomeScreen>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.note_add,
-              size: 80,
-              color: Theme.of(context).colorScheme.primary.withOpacity(0.3),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'No study notes yet',
-              style: Theme.of(
-                context,
-              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Upload your first note to get started!',
-              style: Theme.of(
-                context,
-              ).textTheme.bodyLarge?.copyWith(color: Colors.grey),
+            Container(
+              padding: const EdgeInsets.all(32),
+              decoration: BoxDecoration(
+                gradient: AppTheme.primaryGradient,
+                shape: BoxShape.circle,
+                boxShadow: AppShadows.medium(color: AppTheme.primaryColor),
+              ),
+              child: const Icon(
+                Icons.note_add_rounded,
+                size: 64,
+                color: Colors.white,
+              ),
             ),
             const SizedBox(height: 32),
-            ElevatedButton.icon(
-              onPressed: () async {
-                await Navigator.pushNamed(context, '/upload');
-                _loadData();
-              },
-              icon: const Icon(Icons.upload_file),
-              label: const Text('Upload Note'),
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 32,
-                  vertical: 16,
+            ShaderMask(
+              shaderCallback: (bounds) =>
+                  AppTheme.primaryGradient.createShader(bounds),
+              child: const Text(
+                'Start Your Journey',
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                  letterSpacing: -0.5,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Upload your first note and let AI create\nflashcards for you automatically',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 15,
+                color: AppTheme.textSecondary,
+                fontWeight: FontWeight.w500,
+                height: 1.5,
+              ),
+            ),
+            const SizedBox(height: 40),
+            Container(
+              decoration: AppDecorations.gradientCard([
+                AppTheme.primaryColor,
+                AppTheme.secondaryColor,
+              ], radius: 16),
+              child: ElevatedButton.icon(
+                onPressed: () async {
+                  await Navigator.pushNamed(context, '/upload');
+                  _loadData();
+                },
+                icon: const Icon(Icons.upload_file_rounded, size: 22),
+                label: const Text('Upload Your First Note'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 32,
+                    vertical: 18,
+                  ),
+                  textStyle: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.3,
+                  ),
                 ),
               ),
             ),
@@ -507,14 +653,14 @@ class _HomeScreenState extends State<HomeScreen>
 
   Color _getSubjectColor(int index) {
     final colors = [
-      Colors.blue,
-      Colors.green,
-      Colors.purple,
-      Colors.orange,
-      Colors.red,
-      Colors.teal,
-      Colors.indigo,
-      Colors.pink,
+      AppTheme.primaryColor,
+      AppTheme.secondaryColor,
+      AppTheme.accentColor,
+      AppTheme.successColor,
+      const Color(0xFFF59E0B), // Amber
+      const Color(0xFF8B5CF6), // Purple
+      const Color(0xFFEC4899), // Pink
+      const Color(0xFF06B6D4), // Cyan
     ];
     return colors[index % colors.length];
   }
@@ -522,11 +668,11 @@ class _HomeScreenState extends State<HomeScreen>
   IconData _getSubjectIcon(String fileType) {
     switch (fileType.toLowerCase()) {
       case 'image':
-        return Icons.image;
+        return Icons.image_rounded;
       case 'pdf':
-        return Icons.picture_as_pdf;
+        return Icons.picture_as_pdf_rounded;
       default:
-        return Icons.description;
+        return Icons.description_rounded;
     }
   }
 
@@ -552,31 +698,36 @@ class _HomeScreenState extends State<HomeScreen>
     required String value,
     Color? color,
   }) {
-    final statColor = color ?? Theme.of(context).colorScheme.primary;
+    final statColor = color ?? Colors.white;
     return Column(
       children: [
         Container(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: statColor.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(12),
+            color: Colors.white.withOpacity(0.2),
+            borderRadius: BorderRadius.circular(14),
           ),
-          child: Icon(icon, size: 32, color: statColor),
+          child: Icon(icon, size: 28, color: statColor),
         ),
         const SizedBox(height: 12),
         Text(
           value,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
+          style: TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.w800,
             color: statColor,
+            letterSpacing: -0.5,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           label,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: Colors.grey[700]),
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: statColor.withOpacity(0.85),
+            letterSpacing: 0.3,
+          ),
         ),
       ],
     );
